@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { sendMessage } from '../services/messages';
+import { colors, spacing } from '../constants/styles';
 
 export default function ContactOwnerForm({ postId }: { postId: string }) {
   const [body, setBody] = useState('');
@@ -42,12 +43,12 @@ export default function ContactOwnerForm({ postId }: { postId: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, borderWidth: 1, borderColor: '#ddd', borderRadius: 12, gap: 10 },
-  title: { fontSize: 18, fontWeight: '600' },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, minHeight: 90, textAlignVertical: 'top' },
-  button: { backgroundColor: '#2563eb', padding: 12, borderRadius: 8, alignItems: 'center' },
+  container: { padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: 18, backgroundColor: colors.surface, gap: spacing.sm },
+  title: { fontSize: 18, fontWeight: '700', color: colors.text },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: spacing.md, minHeight: 100, textAlignVertical: 'top', color: colors.text, backgroundColor: colors.background },
+  button: { backgroundColor: colors.primary, padding: spacing.md, borderRadius: 14, alignItems: 'center' },
   disabled: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontWeight: '600' },
-  success: { color: '#15803d' },
-  error: { color: '#b91c1c' },
+  buttonText: { color: colors.surface, fontWeight: '700' },
+  success: { color: colors.success },
+  error: { color: colors.danger },
 });
