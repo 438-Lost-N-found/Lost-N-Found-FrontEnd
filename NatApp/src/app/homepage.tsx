@@ -45,8 +45,8 @@ export default function Homepage() {
           <Text style={[styles.listingType, item.listingType === "LOST" ? styles.lostType : styles.foundType]}>{item.listingType}</Text>
           <Text style={globalStyles.itemText}>{item.title}</Text>
           <Text style={styles.description} numberOfLines={3}>{item.description}</Text>
-          <Text style={globalStyles.locationText}>Location · {item.location || "Not specified"}</Text>
-          <Text style={globalStyles.locationText}>Category · {item.category || "Not specified"}</Text>
+          <Text style={globalStyles.locationText}>{`Location: ${item.location || "Not specified"}`}</Text>
+          <Text style={globalStyles.locationText}>{`Category: ${item.category || "Not specified"}`}</Text>
         </Pressable>
       ))}</View>}
       <View style={styles.accountLink}><Link href="/useraccount"><Text style={styles.accountLinkText}>Go to your account →</Text></Link></View>
