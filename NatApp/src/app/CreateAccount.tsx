@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { registerUser } from '../connection/api';
+import { colors, spacing } from '../constants/styles';
 
 
 import {
@@ -130,7 +131,7 @@ export default function CreateAccount() {
                     Create Account
                 </Text>
             </TouchableOpacity>
-            <Text style={{ marginTop: 15, color: 'red' }}>
+            <Text style={styles.statusMessage}>
                 {message}
             </Text> 
         </View>
@@ -138,47 +139,11 @@ export default function CreateAccount() {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 24,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#FFFFFF'
-    },
-
-    title: {
-        fontSize: 30,
-        fontWeight: 'bold',
-        marginBottom: 12
-    },
-
-    subtitle: {
-        fontSize: 16,
-        marginBottom: 32
-    },
-
-    input: {
-        width: '100%',
-        borderWidth: 1,
-        borderColor: '#CCCCCC',
-        borderRadius: 6,
-        padding: 14,
-        fontSize: 16,
-        marginBottom: 16
-    },
-
-    createButton: {
-        width: '100%',
-        backgroundColor: '#2196F3',
-        padding: 15,
-        borderRadius: 6,
-        alignItems: 'center',
-        marginTop: 8
-    },
-
-    createButtonText: {
-        color: '#FFFFFF',
-        fontSize: 16,
-        fontWeight: 'bold'
-    }
+    container: { flex: 1, padding: spacing.lg, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
+    title: { fontSize: 34, fontWeight: '800', letterSpacing: -0.8, color: colors.text, marginBottom: 10 },
+    subtitle: { fontSize: 16, color: colors.muted, marginBottom: spacing.lg },
+    input: { width: '100%', borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: spacing.md, fontSize: 16, marginBottom: spacing.sm, backgroundColor: colors.surface, color: colors.text },
+    createButton: { width: '100%', backgroundColor: colors.primary, padding: spacing.md, borderRadius: 14, alignItems: 'center', marginTop: 8 },
+    createButtonText: { color: colors.surface, fontSize: 16, fontWeight: '700' },
+    statusMessage: { marginTop: spacing.md, color: colors.danger, textAlign: 'center' },
 });

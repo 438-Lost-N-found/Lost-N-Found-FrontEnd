@@ -1,48 +1,37 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
-import { getInbox, Message } from '../services/messages';
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
+import { getInbox, type Message } from "../services/messages";
+import { colors, spacing } from "../constants/styles";
 
 export default function InboxScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getInbox().then(setMessages).finally(() => setLoading(false));
-  }, []);
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
+  useEffect(() => { getInbox().then(setMessages).finally(() => setLoading(false)); }, []);
+  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
   return (
     <View style={styles.container}>
+      <Text style={styles.eyebrow}>YOUR COMMUNITY</Text>
       <Text style={styles.header}>Messages</Text>
-      <FlatList
-        data={messages}
-        keyExtractor={(m) => m.id}
-        ListEmptyComponent={<Text style={styles.empty}>No messages yet.</Text>}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.postTitle}>{item.postTitle}</Text>
-            <Text>{item.body}</Text>
-            <Text style={styles.date}>{new Date(item.createdAt).toLocaleString()}</Text>
-          </View>
-        )}
-      />
+      <FlatList data={messages} keyExtractor={(message) => message.id} contentContainerStyle={styles.list} ListEmptyComponent={<Text style={styles.empty}>No messages yet. Messages about your listings will show up here.</Text>} renderItem={({ item }) => (
+        <View style={styles.card}>
+          <Text style={styles.postTitle}>{item.postTitle}</Text>
+          <Text style={styles.body}>{item.body}</Text>
+          <Text style={styles.date}>{new Date(item.createdAt).toLocaleString()}</Text>
+        </View>
+      )} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, width: '100%', maxWidth: 700, alignSelf: 'center' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  header: { fontSize: 22, fontWeight: '700', marginBottom: 12 },
-  card: { padding: 14, borderWidth: 1, borderColor: '#e5e5e5', borderRadius: 12, marginBottom: 10, gap: 4 },
-  postTitle: { fontWeight: '600' },
-  date: { fontSize: 12, color: '#888' },
-  empty: { color: '#888', textAlign: 'center', marginTop: 24 },
+  container: { flex: 1, padding: spacing.md, width: "100%", maxWidth: 720, alignSelf: "center", backgroundColor: colors.background },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+  eyebrow: { color: colors.primary, fontSize: 11, letterSpacing: 1.6, fontWeight: "800", marginTop: spacing.sm },
+  header: { fontSize: 28, fontWeight: "800", color: colors.text, marginBottom: spacing.md, marginTop: 6 },
+  list: { flexGrow: 1, gap: spacing.sm },
+  card: { padding: spacing.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 18, gap: 8 },
+  postTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
+  body: { fontSize: 14, lineHeight: 21, color: colors.text },
+  date: { fontSize: 12, color: colors.muted },
+  empty: { color: colors.muted, textAlign: "center", marginTop: 48, lineHeight: 22, paddingHorizontal: spacing.lg },
 });

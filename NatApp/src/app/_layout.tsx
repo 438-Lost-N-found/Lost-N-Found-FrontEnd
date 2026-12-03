@@ -1,17 +1,20 @@
 import { Stack } from "expo-router";
+import { colors } from "../constants/styles";
 
 export default function RootLayout() {
   return (
     <Stack
       screenOptions={{
-        headerTitleAlign: "center",
+        headerTitleAlign: "left",
+        headerTitleStyle: { color: colors.text, fontWeight: "700", fontSize: 17 },
         contentStyle: {
-          backgroundColor: "#DFF3FF",
+          backgroundColor: colors.background,
         },
         headerStyle: {
-          backgroundColor: "#DFF3FF",
+          backgroundColor: colors.background,
         },
-        headerTintColor: "#123B4A",
+        headerTintColor: colors.primary,
+        headerShadowVisible: false,
       }}
     >
       <Stack.Screen
@@ -27,7 +30,7 @@ export default function RootLayout() {
 
       <Stack.Screen
         name="homepage"
-        options={{ title: "Lost and Found" }}
+        options={{ title: "Community board" }}
       />
 
       <Stack.Screen
