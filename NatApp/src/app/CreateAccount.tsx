@@ -18,21 +18,24 @@ export default function CreateAccount() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [message, setMessage] = useState('');
     const router = useRouter();
 
     async function signUpChecker () {
+        setMessage('');
+
         if(username.trim() === '') {
-            Alert.alert("Error", "Please enter an username");
+            setMessage("Please enter an username");
             return;
         }
         if(email.trim() === '') {
-            Alert.alert("Error", "Please enter an email");
+            setMessage("Please enter an email");
             return;
 
         }
 
         if(password.trim() === '') {
-            Alert.alert("Error", "Please enter an password");
+            setMessage("Please enter a password");
             return;
 
         }
@@ -41,38 +44,31 @@ export default function CreateAccount() {
 
 
         if(confirmPassword .trim() === '') {
-            Alert.alert("Error", "Please confirm your password");
+            setMessage("Please confirm your password");
             return;
 
         }
 
         if (password !== confirmPassword) {
-            Alert.alert("Error", "Passwords do not match");
+            setMessage("Passwords do not match");
             return;
         }
 
         if (password.length < 6) {
-            Alert.alert("Error", "Password must be at least 6 characters");
+            setMessage("Password must be at least 6 characters");
             return;
         }
 
 
         try {
             await registerUser(username.trim(), email.trim(), password);
-            Alert.alert("Success", "Your account has been created", [
-                {
-                    text: "OK",
-                    onPress: () => router.replace('/')
-
-
-
-                }
-
-            ]);
-
+            setMessage("Your account has been created");
+            router.replace('/');
+                
 
         } catch (error) {
-            Alert.alert("Error", "Something went wrong while creating your account");
+            const errorMessage = error instanceof Error ? error.message :"Something went wrong while creating your account"
+            setMessage("Registration failed: " + errorMessage);
 
 
         }
@@ -126,14 +122,17 @@ export default function CreateAccount() {
 
             <TouchableOpacity
                 style={styles.createButton}
-                onPress={signUpChecker}
-
+                onPress={signUpChecker} 
 
             >
+                
                 <Text style={styles.createButtonText}>
                     Create Account
                 </Text>
             </TouchableOpacity>
+            <Text style={{ marginTop: 15, color: 'red' }}>
+                {message}
+            </Text> 
         </View>
     );
 }
