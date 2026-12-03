@@ -1,19 +1,19 @@
 import { StyleSheet } from "react-native";
 
 export const colors = {
-  background: "#F7F8F4",
-  surface: "#FFFFFF",
-  surfaceMuted: "#EEF3EF",
-  primary: "#176B5B",
-  primaryDark: "#104D43",
-  accent: "#E8A94A",
-  text: "#18332E",
-  muted: "#6C7E78",
-  border: "#DCE5DF",
-  danger: "#A9433D",
-  dangerSoft: "#FBE9E6",
-  success: "#28734B",
-  successSoft: "#E5F3E9",
+  background: "#F4EBDD",
+  surface: "#FFFDF8",
+  surfaceMuted: "#EAE0CF",
+  primary: "#356B9C",
+  primaryDark: "#234A70",
+  accent: "#C69A5B",
+  text: "#23384D",
+  muted: "#718096",
+  border: "#DED2BF",
+  danger: "#315E89",
+  dangerSoft: "#E5EDF5",
+  success: "#426B83",
+  successSoft: "#E5ECEE",
 };
 
 export const spacing = { xs: 6, sm: 10, md: 16, lg: 24, xl: 32 };
