@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, Alert,} from "react-native";
 import { Link, useRouter } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { colors, globalStyles, spacing } from "../constants/styles";
 import { fetchListings, type Listing } from "../connection/api";
+import { supabase } from "../connection/supabase";
 
 export default function Homepage() {
   const router = useRouter();
@@ -11,6 +13,23 @@ export default function Homepage() {
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
+  const Logout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error){
+        throw error;
+      }
+
+      if(Platform.OS !== 'web') {
+        await SecureStore.deleteItemAsync('access_token');
+        await SecureStore.deleteItemAsync('refresh_token');
+      }
+
+      router.replace('/');
+    } catch (logoutError) {
+      console.error('Logout Failed:', logoutError instanceof Error ? logoutError.message : "Unable to log out.");
+    }
+  };
   useEffect(() => {
     let active = true;
     async function loadListings() {
@@ -49,7 +68,15 @@ export default function Homepage() {
           <Text style={globalStyles.locationText}>{`Category: ${item.category || "Not specified"}`}</Text>
         </Pressable>
       ))}</View>}
-      <View style={styles.accountLink}><Link href="/useraccount"><Text style={styles.accountLinkText}>Go to your account →</Text></Link></View>
+      <View style={styles.accountLink}><Link href="/useraccount"><Text style={styles.accountLinkText}>Go to your account</Text></Link>
+      
+      <Pressable style={styles.logoutButton} accessibilityRole="button" onPress={Logout}>
+        <Text style={styles.logoutButtonText}>Logout</Text>
+      </Pressable>
+      </View>
+      
+
+
     </ScrollView>
   );
 }
@@ -74,4 +101,6 @@ const styles = StyleSheet.create({
   retryButtonText: { color: colors.surface, fontWeight: "700" },
   accountLink: { alignSelf: "center", marginTop: 10, marginBottom: 20 },
   accountLinkText: { color: colors.primary, fontWeight: "700" },
+  logoutButton: {backgroundColor: colors.danger, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14, marginTop: 16, alignItems: "center",},
+logoutButtonText: {color: colors.surface,fontWeight: "700",},
 });
