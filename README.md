@@ -83,6 +83,10 @@ The backend API and server-side code can be found here:
 
 https://github.com/438-Lost-N-found/Lost-N-Found-backend
 
+## Operations
+
+See the [operations runbook](docs/runbook.md) for local startup, deployment and rollback guidance, health checks, troubleshooting, and the planned admin-access demonstration.
+
 ## Project Status
 
 The frontend and backend are currently being developed independently and are not yet integrated. As a result, neither repository depends on the other at this stage of development.
