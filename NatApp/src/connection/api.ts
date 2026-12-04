@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 
-const API_URL = 'http://192.168.0.87:8080';
+const API_URL = 'http://localhost:8080';
 
 export async function registerUser(username: string, email: string, password: string) {
     const response = await fetch(`${API_URL}/api/auth/register`, {
@@ -66,7 +66,7 @@ export async function loginUser(username: string, password: string) {
 
 
 }
-export async function googleLogin(accessToken: string) {
+export async function googleLogin(accessToken: string, refreshToken: string) {
     const response = await fetch(`${API_URL}/api/auth/google`, {
         method: 'POST',
         headers: {
@@ -79,14 +79,16 @@ export async function googleLogin(accessToken: string) {
     const data = responseText !== '' ? JSON.parse(responseText) : null;
 
     if (!response.ok) {
-        throw new Error(
-            `Google login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`
-        );
+        throw new Error(`Google login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`);
+    }
+
+    if(Platform.OS !== 'web') {
+        await SecureStore.setItemAsync('access_token', accessToken);
+        await SecureStore.setItemAsync('refresh_token', refreshToken);
     }
 
 
-    await SecureStore.setItemAsync('access_token', data.access_token);
-    await SecureStore.setItemAsync('refresh_token', data.refresh_token);
+    
 
     return data;
 }
@@ -106,35 +108,30 @@ export interface Listing {
 
 // Retrieve all lost and found item listings
 export async function fetchListings(): Promise<Listing[]> {
-    const token = await SecureStore.getItemAsync('access_token');
-
-    if (!token) {
-        throw new Error("Please log in to view listings.");
-    }
-
     const response = await fetch(`${API_URL}/api/v1/items`, {
         method: 'GET',
         headers: {
             'Accept': 'application/json',
-            'Authorization': `Bearer ${token}`
+    
         }
     });
 
-    if (response.status === 401 || response.status === 403) {
-        throw new Error("Unable to authorize your request.");
-    }
-
     if (!response.ok) {
-        throw new Error("Unable to load listings.");
+        const errorText = await response.text();
+        throw new Error(`Unable to load listings. Status: ${response.status}. Response: ${errorText}`);
     }
 
-    const data = await response.json();
+    const result  = await response.json();
 
-    if (!Array.isArray(data)) {
-        throw new Error("Invalid listing response.");
+    if (Array.isArray(result)) {
+        return result;
     }
 
-    return data;
+    if (result && Array.isArray(result.value)) {
+        return result.value;
+    }
+    throw new Error("Invalid listing response.");
+
 }
 
 
