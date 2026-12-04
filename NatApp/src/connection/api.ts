@@ -1,5 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from './supabase';
+
 
 
 const API_URL = 'http://localhost:8080';
@@ -58,7 +61,11 @@ export async function loginUser(username: string, password: string) {
         await SecureStore.setItemAsync('access_token', data.access_token);
         await SecureStore.setItemAsync('refresh_token', data.refresh_token);
 
+    } else {
+        await AsyncStorage.setItem('access_token', data.access_token);
+        await AsyncStorage.setItem('refresh_token', data.refresh_token);
     }
+
     return data;
 
 
@@ -82,11 +89,14 @@ export async function googleLogin(accessToken: string, refreshToken: string) {
         throw new Error(`Google login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`);
     }
 
-    if(Platform.OS !== 'web') {
-        await SecureStore.setItemAsync('access_token', accessToken);
-        await SecureStore.setItemAsync('refresh_token', refreshToken);
-    }
+    if (Platform.OS !== 'web') {
+        await SecureStore.setItemAsync('access_token', data.access_token);
+        await SecureStore.setItemAsync('refresh_token', data.refresh_token);
 
+    } else {
+        await AsyncStorage.setItem('access_token', data.access_token);
+        await AsyncStorage.setItem('refresh_token', data.refresh_token);
+    }
 
     
 
@@ -108,13 +118,30 @@ export interface Listing {
 
 // Retrieve all lost and found item listings
 export async function fetchListings(): Promise<Listing[]> {
+    const {data: {session}} = await supabase.auth.getSession();
+    let accessToken: string | null | undefined = session?.access_token;
+    
+    if (!accessToken) {
+        if (Platform.OS !== 'web') {
+            accessToken = await SecureStore.getItemAsync('access_token');
+        } else {
+            accessToken = await AsyncStorage.getItem('access_token');
+        }
+    }
+
+    if (!accessToken) {
+        throw new Error("Please Login to view Lost and Found items.");
+    }
+
     const response = await fetch(`${API_URL}/api/v1/items`, {
         method: 'GET',
         headers: {
-            'Accept': 'application/json',
-    
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
         }
     });
+
+
 
     if (!response.ok) {
         const errorText = await response.text();

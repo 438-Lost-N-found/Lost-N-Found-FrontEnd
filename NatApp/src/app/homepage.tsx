@@ -5,6 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { colors, globalStyles, spacing } from "../constants/styles";
 import { fetchListings, type Listing } from "../connection/api";
 import { supabase } from "../connection/supabase";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Homepage() {
   const router = useRouter();
@@ -23,6 +24,9 @@ export default function Homepage() {
       if(Platform.OS !== 'web') {
         await SecureStore.deleteItemAsync('access_token');
         await SecureStore.deleteItemAsync('refresh_token');
+      } else {
+        await AsyncStorage.removeItem('access_token');
+        await AsyncStorage.removeItem('refresh_token');
       }
 
       router.replace('/');
