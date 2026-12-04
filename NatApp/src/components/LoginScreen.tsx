@@ -28,7 +28,7 @@ export default function LoginScreen() {
 
                 try {
                     setMessage('Google signing in');
-                    const user = await googleLogin(session.access_token);
+                    const user = await googleLogin(session.access_token, session.refresh_token);
 
                     console.log('Backend Google login successful:', user);
                     setMessage('Google login successful!');

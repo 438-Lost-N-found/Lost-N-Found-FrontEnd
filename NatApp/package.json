@@ -49,7 +49,11 @@
     "test": "jest"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "setupFilesAfterEnv": [
+      "<rootDir>/src/test-setup/jest.setup.ts"
+    ]
+
   },
   "private": true
 }
