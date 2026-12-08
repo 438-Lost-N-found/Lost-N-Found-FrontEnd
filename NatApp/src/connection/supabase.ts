@@ -3,9 +3,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-const supabaseUrl = 'https://yotkmxfezbglmozhdire.supabase.co';
-const supabaseKey = 'sb_publishable_-fywxWebVucnW-JR75Hq_w_BBJO0EPc';
+if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+        'Missing Supabase configuration. ' +
+        'Set EXPO_PUBLIC_SUPABASE_URL and ' +
+        'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.'
+    );
+}
 
 const authOptions = Platform.OS === 'web'
     ? {
@@ -18,7 +25,12 @@ const authOptions = Platform.OS === 'web'
         persistSession: true,
         detectSessionInUrl: false,
         storage: AsyncStorage,
-        
     };
 
-    export const supabase = createClient(supabaseUrl, supabaseKey, { auth: authOptions, });
+export const supabase = createClient(
+    supabaseUrl,
+    supabaseKey,
+    {
+        auth: authOptions,
+    }
+);
