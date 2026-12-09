@@ -5,6 +5,7 @@ import { supabase } from './supabase';
 
 
 
+
 const API_URL = 'http://localhost:8080';
 
 export async function registerUser(username: string, email: string, password: string) {
@@ -52,7 +53,10 @@ export async function loginUser(username: string, password: string) {
     const data = responseText !== '' ? JSON.parse(responseText) : null;
 
     if (!response.ok) {
-        throw new Error(`Login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`);
+        if(response.status === 401) {
+            throw new Error("Invalid username or password.");
+        }
+        throw new Error("Unable to log in. Please try again")
 
     }
 
@@ -88,19 +92,53 @@ export async function googleLogin(accessToken: string, refreshToken: string) {
     if (!response.ok) {
         throw new Error(`Google login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`);
     }
-
-    if (Platform.OS !== 'web') {
-        await SecureStore.setItemAsync('access_token', data.access_token);
-        await SecureStore.setItemAsync('refresh_token', data.refresh_token);
-
-    } else {
-        await AsyncStorage.setItem('access_token', data.access_token);
-        await AsyncStorage.setItem('refresh_token', data.refresh_token);
-    }
-
     
 
     return data;
+}
+
+
+export async function GithubLogin(username: string, accessToken: string) {
+    const response = await fetch(`${API_URL}/api/auth/profile`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({username: username})
+
+    });
+
+    const responseText = await response.text();
+    const data = responseText !== '' ? JSON.parse(responseText) : null;
+
+    if (!response.ok) {
+        throw new Error(`Github login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`);
+    }
+
+    return data;
+}
+
+
+export async function AccountExists(accessToken: string) {
+    const response = await fetch(`${API_URL}/api/auth/profile`, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${accessToken}`
+        }
+    });
+
+ 
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error(`Failed to check OAuth profile: ${response.status}`);
+    }
+
+    return await response.json();
+
 }
 
 // Listing response returned by the backend API
@@ -115,6 +153,8 @@ export interface Listing {
     status: string;
     createdAt: string | null;
 }
+
+
 
 // Retrieve all lost and found item listings
 export async function fetchListings(): Promise<Listing[]> {
