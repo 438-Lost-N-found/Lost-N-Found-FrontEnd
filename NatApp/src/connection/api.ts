@@ -53,7 +53,10 @@ export async function loginUser(username: string, password: string) {
     const data = responseText !== '' ? JSON.parse(responseText) : null;
 
     if (!response.ok) {
-        throw new Error(`Login failed. Status: ${response.status}. Response: ${responseText || 'No response body'}`);
+        if(response.status === 401) {
+            throw new Error("Invalid username or password.");
+        }
+        throw new Error("Unable to log in. Please try again")
 
     }
 

@@ -97,7 +97,7 @@ export default function LoginScreen() {
                 ? error.message
                 : 'Something went wrong while logging in';
 
-            setMessage('Login failed: ' + errorMessage);
+            setMessage(errorMessage);
         }
     }
 
