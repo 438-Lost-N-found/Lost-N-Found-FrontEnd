@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,12 +11,14 @@ import {
 import { useLocalSearchParams } from "expo-router";
 import { colors, globalStyles, spacing } from "../constants/styles";
 import ContactOwnerForm from "../components/ContactOwnerForm";
-import { fetchListings, type Listing } from "../connection/api";
+import { fetchListings, fetchListingPhotos, type Listing, type ListingPhoto } from "../connection/api";
 
 export default function ItemDetails() {
   const { itemId } = useLocalSearchParams<{ itemId: string }>();
 
   const [listing, setListing] = useState<Listing | null>(null);
+  const [photos, setPhotos] = useState<ListingPhoto[]>([]);
+  const [failedPhotos, setFailedPhotos] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
@@ -27,6 +30,8 @@ export default function ItemDetails() {
       setLoading(true);
       setError("");
       setListing(null);
+      setPhotos([]);
+      setFailedPhotos([]);
 
       try {
         const id = Number(itemId);
@@ -51,6 +56,14 @@ export default function ItemDetails() {
 
         if (active) {
           setListing(selectedListing);
+          void (async () => {
+            try {
+              const result = await fetchListingPhotos(id);
+              if (active) setPhotos(result);
+            } catch {
+              // Photo retrieval failure must not hide listing details.
+            }
+          })();
         }
       } catch (loadError) {
         if (active) {
@@ -113,11 +126,27 @@ export default function ItemDetails() {
               : "Found item"}
           </Text>
 
-          <View style={globalStyles.largeImagePlaceholder}>
-            <Text style={styles.photoLabel}>
-              PHOTO UNAVAILABLE
-            </Text>
-          </View>
+          {photos.length === 0 ? (
+            <View style={globalStyles.largeImagePlaceholder}>
+              <Text style={styles.photoLabel}>PHOTO UNAVAILABLE</Text>
+            </View>
+          ) : (
+            photos.map((photo, index) => (
+              <View key={photo.id} style={styles.photoFrame}>
+                {failedPhotos.includes(photo.id) ? (
+                  <Text style={styles.photoLabel}>PHOTO UNAVAILABLE</Text>
+                ) : (
+                  <Image
+                    source={{ uri: photo.imageUrl }}
+                    style={styles.photoImage}
+                    resizeMode="contain"
+                    accessibilityLabel={`Photo ${index + 1} of ${listing.title}`}
+                    onError={() => setFailedPhotos((current) => [...current, photo.id])}
+                  />
+                )}
+              </View>
+            ))
+          )}
 
           <View style={styles.infoCard}>
             <Text style={styles.name}>{listing.title}</Text>
@@ -176,6 +205,12 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     marginBottom: 8,
   },
+  photoFrame: {
+    width: "100%", height: 250, borderRadius: 18,
+    backgroundColor: colors.surfaceMuted, overflow: "hidden",
+    alignItems: "center", justifyContent: "center", marginBottom: spacing.sm,
+  },
+  photoImage: { width: "100%", height: "100%" },
   photoLabel: {
     color: colors.muted,
     fontSize: 10,

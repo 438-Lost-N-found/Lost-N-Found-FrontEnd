@@ -12,6 +12,7 @@
     "expo-font": "~57.0.4",
     "expo-glass-effect": "~57.0.5",
     "expo-image": "~57.0.5",
+    "expo-image-picker": "~57.0.22",
     "expo-linking": "~57.0.14",
     "expo-router": "~57.0.31",
     "expo-secure-store": "~57.0.4",
@@ -53,7 +54,6 @@
     "setupFilesAfterEnv": [
       "<rootDir>/src/test-setup/jest.setup.ts"
     ]
-
   },
   "private": true
 }

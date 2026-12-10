@@ -8,7 +8,7 @@ import {
 
 import { useLocalSearchParams } from "expo-router";
 import ItemDetails from "../app/item-details";
-import { fetchListings, type Listing } from "../connection/api";
+import { fetchListings, fetchListingPhotos, type Listing } from "../connection/api";
 
 jest.mock("expo-router", () => ({
   useLocalSearchParams: jest.fn(),
@@ -16,6 +16,7 @@ jest.mock("expo-router", () => ({
 
 jest.mock("../connection/api", () => ({
   fetchListings: jest.fn(),
+  fetchListingPhotos: jest.fn(),
 }));
 
 jest.mock("../components/ContactOwnerForm", () => {
@@ -64,6 +65,7 @@ describe("ItemDetails Listing Tests", () => {
     jest.clearAllMocks();
 
     mockFetchListings.mockReset();
+    jest.mocked(fetchListingPhotos).mockReset().mockResolvedValue([]);
     mockUseLocalSearchParams.mockReset();
 
     mockUseLocalSearchParams.mockReturnValue({
@@ -284,6 +286,27 @@ describe("ItemDetails Listing Tests", () => {
       expect(
         screen.getAllByText("Not specified")
       ).toHaveLength(2);
+    });
+  });
+
+  test("Displays a stored listing photo", async () => {
+    jest.mocked(fetchListingPhotos).mockImplementation(async (id) => id === 2 ? [{
+      id: 1, listingId: 2, imageUrl: "https://example.com/photo.jpg",
+      contentType: "image/jpeg", fileSize: 100, displayOrder: 0,
+      coverPhoto: true, createdAt: null,
+    }] : []);
+    await render(<ItemDetails />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Photo 1 of Lost Phone")).toBeTruthy();
+    });
+  });
+
+  test("Preserves listing information when photo retrieval fails", async () => {
+    jest.mocked(fetchListingPhotos).mockRejectedValue(new Error("Storage unavailable"));
+    await render(<ItemDetails />);
+    await waitFor(() => {
+      expect(screen.getByText("Lost Phone")).toBeTruthy();
+      expect(screen.getAllByText("PHOTO UNAVAILABLE").length).toBeGreaterThan(0);
     });
   });
 });
